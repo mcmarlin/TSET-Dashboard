@@ -1,0 +1,20 @@
+# Files GitHub Desktop should never upload for the TSET-AHIF dashboard.
+
+# Python's temporary files (created when build_data.py runs prepare_photos.py)
+__pycache__/
+*.pyc
+
+# Original photos, if ever put in this folder by mistake.
+# (Leading "/" = only a top-level "photos" folder; assets/photos/ IS uploaded.)
+/photos/
+/Photos/
+
+# The spreadsheet stays on your computer, never on the public site
+*.xlsx
+*.xlsm
+~$*
+
+# Windows / Mac clutter
+Thumbs.db
+desktop.ini
+.DS_Store

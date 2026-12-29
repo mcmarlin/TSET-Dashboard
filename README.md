@@ -33,6 +33,7 @@ to open that page directly.
 | `prepare_photos.py` | Makes the web-sized photos and `data/photos.json` from your original photos. |
 | `requirements.txt` | The Python packages the scripts need (`openpyxl`, `Pillow`). |
 | `.nojekyll` | Tells GitHub Pages to serve the files as-is. Keep it. |
+| `.gitignore` | Tells GitHub Desktop never to upload the spreadsheet, original photos or Python's temporary files. |
 | `README.md` | This file. |
 
 The spreadsheet and your **original** photos do **not** go on GitHub — only the
@@ -79,9 +80,8 @@ one it finds:
 1. `TSET_Project-Plan_Dashboard\Photos\` — **recommended**: it sits next to
    `Data\`, outside the dashboard folder, so the big originals can never be
    uploaded to GitHub by accident.
-2. `TSET_progress_dashboard_Live\photos\` — also works. If you use this
-   one, **don't upload the `photos` folder** to GitHub; upload only
-   `assets/photos/`.
+2. `TSET_progress_dashboard_Live\photos\` — also works. The `.gitignore`
+   file keeps GitHub Desktop from uploading this folder.
 
 **How to name each photo:** `YYYY-MM-DD_Short-description.jpg`
 
@@ -149,15 +149,19 @@ or renamed. Your originals are never changed. About 100 photos will be roughly
    It prints a summary (milestone counts by status) and any data-quality notes,
    then a photo summary (how many photos, total size, any photo notes).
 
-3. **Upload to GitHub** (see "Uploading an updated file" below):
-   - always: the new `data/dashboard.json`
-   - if you added, removed or renamed photos: also `data/photos.json` and the
-     new files in `assets/photos/full/` and `assets/photos/thumbs/`
+3. **Send the changes to GitHub with GitHub Desktop:**
+   1. Open GitHub Desktop (Current repository: **TSET-Dashboard**).
+   2. The **Changes** tab lists every file the script changed, added or
+      deleted — `dashboard.json`, `photos.json`, new or removed photos and
+      thumbnails. Glance over it.
+   3. Bottom left, type a short summary (e.g. `Jan 5 site photos`) and click
+      **Commit to main**.
+   4. Click **Push origin** at the top.
 
-   The live site refreshes within a minute or two.
+   The live site refreshes within a minute or two (Ctrl+F5 to force-refresh).
 
-Uploading only the spreadsheet or the original photos does nothing — the site
-only reads the files listed above.
+The spreadsheet and your original photos never go to GitHub (the `.gitignore`
+file blocks them) — the site only reads the generated files.
 
 (To redo just the photos without touching the milestone data, run
 `python prepare_photos.py` from the same folder.)
@@ -213,29 +217,27 @@ Command Prompt to stop it.
    live link, which looks like
    `https://<your-username>.github.io/TSET-Dashboard/`.
 
-## Uploading an updated file
+## GitHub Desktop notes
 
-1. Open the repo on GitHub and click into the `data` folder.
-2. Click **Add file → Upload files** and drag in the new `dashboard.json`.
-   GitHub replaces the old one with the same name.
-3. Click **Commit changes**. The live site updates in a minute or two
-   (press Ctrl+F5 to force-refresh if you still see the old numbers).
+This dashboard folder is a GitHub Desktop *clone* of the repo: GitHub Desktop
+watches it and uploads whatever changed when you **Commit** + **Push**.
 
-The same steps work for any other file (e.g. a new `index.html` from a new
-version) — just upload it into the matching folder.
+- **Installing a new version** (e.g. a v1.4 zip from Claude): copy the files
+  from the zip into this folder, replacing the old ones, then Commit + Push.
+  Replaced, added and removed files are all handled.
+- **Undo:** the **History** tab shows every version ever pushed. Right-click a
+  commit → **Revert changes in commit**, then Push.
+- **Working on another computer, or after editing on github.com:** click
+  **Fetch origin** / **Pull origin** first so this folder is up to date.
+- **Moving to the final GitHub account:** create the new repo there (Public),
+  then in GitHub Desktop use **Repository → Repository settings → Remote** to
+  point at the new repo's address, and Push. Turn on Pages in the new repo
+  (see "Publishing on GitHub Pages" above, step 6).
 
-**New photos:** open `assets/photos/full` on GitHub → **Add file → Upload
-files** → drag in the new `.jpg` files from your `assets\photos\full` folder →
-**Commit changes**. Repeat for `assets/photos/thumbs`, then upload
-`data/photos.json` into `data`. (The first time, when those folders don't
-exist on GitHub yet, open the repo's main page, click **Add file → Upload
-files**, and drag the whole `assets\photos` folder in — GitHub keeps the
-folder structure.)
-
-**Removed or renamed photos:** GitHub doesn't delete files when you upload.
-Open the old photo's file on GitHub, click the **⋯** menu → **Delete file** →
-**Commit changes** (in both `full` and `thumbs`). Leftover files are harmless —
-the page only shows photos listed in `photos.json` — they just take up space.
+**Without GitHub Desktop** (fallback): on github.com, open the matching
+folder → **Add file → Upload files** → drag in the new file(s) → **Commit
+changes**. Uploading doesn't delete files; to remove one, open it → **⋯** →
+**Delete file**.
 
 ---
 
