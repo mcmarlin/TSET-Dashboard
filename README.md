@@ -1,13 +1,21 @@
-# TSET-AHIF Project Plan Progress Dashboard — v1.2
+# TSET-AHIF Project Plan Progress Dashboard — v1.3
 
-A public, always-on web dashboard that tracks each project-plan milestone
-from **Not Started** (grey) → **In Progress** (yellow) → **Complete** (green),
-organized in one card per project year and split into **Construction** and
-**Administrative** groups.
+A public, always-on web dashboard with two pages (tabs at the top):
 
-It's a static site: `index.html` reads `data/dashboard.json`, and
-`build_data.py` creates that JSON from the project-plan spreadsheet.
-It runs free on GitHub Pages — nothing to install on a server.
+- **Project Milestones** — tracks each project-plan milestone from
+  **Not Started** (grey) → **In Progress** (yellow) → **Complete** (green),
+  in one card per project year, split into **Construction** and
+  **Administrative** groups.
+- **Construction Progress Images** — a dated photo timeline of the build,
+  with each photo group linked to its construction milestone.
+
+It's a static site: `index.html` reads `data/dashboard.json` and
+`data/photos.json`. `build_data.py` creates both from the project-plan
+spreadsheet and your photos folder. It runs free on GitHub Pages — nothing
+to install on a server.
+
+Direct links: add `#milestones` or `#images` to the end of the site address
+to open that page directly.
 
 ---
 
@@ -18,12 +26,17 @@ It runs free on GitHub Pages — nothing to install on a server.
 | `index.html` | The dashboard page. |
 | `data/dashboard.json` | The data the page displays. **Regenerate this whenever the spreadsheet changes.** |
 | `assets/dashboard-graphic.png` | The logo banner at the top of the page (web-sized copy of `Graphics/Dashboard Graphic.png`). |
-| `build_data.py` | Reads the spreadsheet and writes `data/dashboard.json`. |
-| `requirements.txt` | The one Python package the build script needs (`openpyxl`). |
+| `data/photos.json` | The list of photos (date, description, file names) for the Images page. Made by the scripts. |
+| `assets/photos/full/` | Web-sized copies of your photos (~2000 px, location data removed). Made by the scripts. |
+| `assets/photos/thumbs/` | Small thumbnails for the photo timeline. Made by the scripts. |
+| `build_data.py` | Reads the spreadsheet and writes `data/dashboard.json`, then runs `prepare_photos.py`. |
+| `prepare_photos.py` | Makes the web-sized photos and `data/photos.json` from your original photos. |
+| `requirements.txt` | The Python packages the scripts need (`openpyxl`, `Pillow`). |
 | `.nojekyll` | Tells GitHub Pages to serve the files as-is. Keep it. |
 | `README.md` | This file. |
 
-The spreadsheet itself does **not** go on GitHub — only the generated JSON does.
+The spreadsheet and your **original** photos do **not** go on GitHub — only the
+generated JSON files and the web-sized copies in `assets/photos/` do.
 
 ---
 
@@ -57,7 +70,54 @@ Notes on how the columns are read:
 
 ---
 
-## Updating the dashboard (each time the spreadsheet changes)
+## Construction photos (v1.3)
+
+**Where the originals go.** Put your original photos (straight from the phone
+or camera, any size) in **one** of these folders — the script uses the first
+one it finds:
+
+1. `TSET_Project-Plan_Dashboard\Photos\` — **recommended**: it sits next to
+   `Data\`, outside the dashboard folder, so the big originals can never be
+   uploaded to GitHub by accident.
+2. `TSET_progress_dashboard_Live\photos\` — also works. If you use this
+   one, **don't upload the `photos` folder** to GitHub; upload only
+   `assets/photos/`.
+
+**How to name each photo:** `YYYY-MM-DD_Short-description.jpg`
+
+| File name | Shows on the dashboard as |
+|---|---|
+| `2026-10-28_Foundation-1.jpeg` | Oct 28, 2026 · "Foundation" · photo 1 of that day's set |
+| `2026-12-09_Elevated_Slab.jpeg` | Dec 9, 2026 · "Elevated Slab" |
+
+- Underscores and hyphens become spaces.
+- A number at the end (`-1`, `-2`, …) sets the order of photos with the same
+  date and description; they're shown together as one group.
+- If a name doesn't start with a date, the date the camera saved in the photo
+  is used, and a note appears on the Images page.
+- JPG, PNG, WebP and TIFF all work. (iPhone HEIC works too if you also run
+  `pip install pillow-heif` once; otherwise export as JPG.)
+
+**How photos are linked to milestones.** The page compares the words in the
+description with the milestone names in the spreadsheet and picks the best
+match (e.g. "Earthworks" and "Foundation" → *Earthwork and Foundation*;
+"Steel Erection" and "Elevated Slab" → *Steel Structure Erection & Elevated
+Slabs*). So use a word from the milestone's name in each description. A photo
+whose description matches no milestone still appears, marked "Not linked to a
+milestone".
+
+**What the script does with them.** Each time `build_data.py` runs, it makes a
+~2000 px copy (about 0.5–0.8 MB) and a small thumbnail of each photo in
+`assets/photos/`, removes location (GPS) and camera details from those copies,
+skips photos it has already done, and deletes copies of photos you've removed
+or renamed. Your originals are never changed. About 100 photos will be roughly
+75 MB on GitHub — well within the free limits.
+
+> Reminder: the site is public. Only add photos that are fine for anyone to see.
+
+---
+
+## Updating the dashboard (each time the spreadsheet or photos change)
 
 1. **Edit and save the spreadsheet in Excel.**
    It lives in `TSET_Project-Plan_Dashboard\Data\`.
@@ -86,14 +146,23 @@ Notes on how the columns are read:
    (If you ever move or rename the dashboard folder, change the `cd` path to
    match. If the folder is on a different drive, use `cd /d` instead of `cd`.)
 
-   It prints a summary (milestone counts by status) and any data-quality notes.
+   It prints a summary (milestone counts by status) and any data-quality notes,
+   then a photo summary (how many photos, total size, any photo notes).
 
-3. **Upload the new `data/dashboard.json` to GitHub** (see "Uploading an
-   updated file" below). The live site refreshes within a minute or two.
+3. **Upload to GitHub** (see "Uploading an updated file" below):
+   - always: the new `data/dashboard.json`
+   - if you added, removed or renamed photos: also `data/photos.json` and the
+     new files in `assets/photos/full/` and `assets/photos/thumbs/`
 
-Uploading only the spreadsheet does nothing — the site only reads `dashboard.json`.
+   The live site refreshes within a minute or two.
 
-**First-time setup only:** install the one package the script needs
+Uploading only the spreadsheet or the original photos does nothing — the site
+only reads the files listed above.
+
+(To redo just the photos without touching the milestone data, run
+`python prepare_photos.py` from the same folder.)
+
+**First-time setup only:** install the packages the scripts need
 (from the same folder):
 
 ```
@@ -128,8 +197,10 @@ Command Prompt to stop it.
    - Leave "Add a README" unchecked. Click **Create repository**.
 3. On the new repo's page, click **uploading an existing file**.
 4. Open your dashboard folder in File Explorer, select **everything inside it**
-   (`index.html`, `README.md`, `build_data.py`, `requirements.txt`, `.nojekyll`,
-   and the `data` and `assets` folders) and drag it into the browser window.
+   (`index.html`, `README.md`, `build_data.py`, `prepare_photos.py`,
+   `requirements.txt`, `.nojekyll`, and the `data` and `assets` folders) and
+   drag it into the browser window. **Leave out** a `photos` folder of
+   original photos if you keep one in the dashboard folder.
    - `.nojekyll` is a hidden-style file; if you can't see it, turn on
      View → Show → Hidden items in File Explorer.
    - Make sure the folders keep their names: the site must have
@@ -152,6 +223,19 @@ Command Prompt to stop it.
 
 The same steps work for any other file (e.g. a new `index.html` from a new
 version) — just upload it into the matching folder.
+
+**New photos:** open `assets/photos/full` on GitHub → **Add file → Upload
+files** → drag in the new `.jpg` files from your `assets\photos\full` folder →
+**Commit changes**. Repeat for `assets/photos/thumbs`, then upload
+`data/photos.json` into `data`. (The first time, when those folders don't
+exist on GitHub yet, open the repo's main page, click **Add file → Upload
+files**, and drag the whole `assets\photos` folder in — GitHub keeps the
+folder structure.)
+
+**Removed or renamed photos:** GitHub doesn't delete files when you upload.
+Open the old photo's file on GitHub, click the **⋯** menu → **Delete file** →
+**Commit changes** (in both `full` and `thumbs`). Leftover files are harmless —
+the page only shows photos listed in `photos.json` — they just take up space.
 
 ---
 
@@ -178,6 +262,26 @@ version) — just upload it into the matching folder.
   "View as table" shows the whole year as a plain table.
 - **Data-quality notes** — how to read the page, plus anything odd the build
   script found in the spreadsheet.
+- **Camera badge** — a small 📷 count beside a milestone name means it has
+  photos. Click the row, then **View photos** to jump to the Images page
+  showing just that milestone's photos.
+
+### Construction Progress Images page
+
+- **KPI tiles** — number of photos and their date range, number of photo days,
+  how many construction milestones have photos, and the latest photo date.
+- **Latest from the site** — the most recent photo, large, with its date,
+  description, milestone and that milestone's current status.
+- **Filters** — Stage pills (one per milestone that has photos, colored by its
+  status) and, once photos span more than one calendar year, Year pills.
+  **Newest first / Oldest first** flips the order. "Show all" resets.
+- **Photo timeline** — grouped by month, then by date + description, with a
+  date badge, the milestone and its status, and the thumbnails. "View as
+  table" lists every photo.
+- **Photo viewer** — click any photo to open it full screen with its
+  description, date and milestone. Use ← / → keys, the arrow buttons, the
+  thumbnail strip or swipe (on phones) to move through photos; Esc closes.
+  "Open full size" opens the image in its own tab.
 
 ---
 
@@ -188,3 +292,15 @@ version) — just upload it into the matching folder.
 - **Colors:** the `:root { ... }` block at the top of `index.html`
   (`--st-ns`, `--st-ip`, `--st-c` are the status colors;
   `--cat-con`, `--cat-adm` are the category colors).
+- **Photo sizes:** `FULL_PX`, `THUMB_PX` and the quality settings near the top
+  of `prepare_photos.py`.
+
+---
+
+## Version history
+
+| Version | Changes |
+|---|---|
+| v1.1 | First release: milestone dashboard, build script, README. |
+| v1.2 | README: clearer Command Prompt steps (`cd` into the Live folder first). Footer version. |
+| v1.3 | New **Construction Progress Images** page (tabs at top): photo timeline, latest-photo feature, stage/year filters, full-screen viewer. New `prepare_photos.py` (run automatically by `build_data.py`) makes web-sized, location-free copies and `data/photos.json`. Milestone rows show a camera badge and a "View photos" link. `Pillow` added to `requirements.txt`. |

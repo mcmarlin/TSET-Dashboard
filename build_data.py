@@ -19,6 +19,9 @@ IMPORTANT: the Dashboard_Data tab is filled by formulas that pull from the
 "Project Plan" tab. This script reads the values Excel saved with the file,
 so always open the workbook in Excel and SAVE it after editing before you
 run this script.
+
+v1.3: after writing dashboard.json this script also runs prepare_photos.py,
+which refreshes the web-sized construction photos and data/photos.json.
 """
 
 import json
@@ -252,6 +255,13 @@ def main():
         print("\nData-quality notes (also shown on the dashboard):")
         for i in issues:
             print("  - " + i)
+
+    # v1.3: also refresh the "Construction Progress Images" tab.
+    try:
+        import prepare_photos
+        prepare_photos.run()
+    except Exception as e:   # photos are optional; never block the milestone update
+        print(f"\nPhotos: skipped ({e}). Run  python prepare_photos.py  to see details.")
 
 
 if __name__ == "__main__":
