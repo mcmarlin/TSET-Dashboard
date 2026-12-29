@@ -1,8 +1,8 @@
 {
   "title": "TSET-AHIF Project Plan Progress Dashboard",
-  "generated_at": "2026-10-02T12:22",
+  "generated_at": "2026-12-29T08:30",
   "source_file": "TSET_Project_Plan_Tracking_Data.xlsx",
-  "source_modified": "2026-10-02T12:21",
+  "source_modified": "2026-12-29T08:30",
   "statuses": [
     "Not Started",
     "In Progress",
@@ -32,15 +32,15 @@
   "summary": {
     "total": 38,
     "by_status": {
-      "Not Started": 29,
+      "Not Started": 28,
       "In Progress": 4,
-      "Complete": 5
+      "Complete": 6
     },
     "by_year": {
       "1": {
-        "Not Started": 1,
+        "Not Started": 0,
         "In Progress": 4,
-        "Complete": 5
+        "Complete": 6
       },
       "2": {
         "Not Started": 24,
@@ -55,9 +55,9 @@
     },
     "by_category": {
       "Construction": {
-        "Not Started": 19,
+        "Not Started": 18,
         "In Progress": 1,
-        "Complete": 2
+        "Complete": 3
       },
       "Administrative": {
         "Not Started": 10,
@@ -108,8 +108,8 @@
       "target_start": "2026-09-17",
       "target_end": "2026-11-04",
       "actual_start": "2026-09-17",
-      "actual_end": null,
-      "status": "In Progress",
+      "actual_end": "2026-12-01",
+      "status": "Complete",
       "notes": "Supported by TSET funding for construction"
     },
     {
@@ -122,9 +122,9 @@
       "assigned_to": "Contractors",
       "target_start": "2026-11-05",
       "target_end": "2026-12-30",
-      "actual_start": null,
+      "actual_start": "2026-12-07",
       "actual_end": null,
-      "status": "Not Started",
+      "status": "In Progress",
       "notes": "Supported by TSET funding for construction"
     },
     {
